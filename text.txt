@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>75 Soft Tracker | Jan 3 – Mar 18, 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              950: '#0a0f1a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for tactical look */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .checkbox-card input:checked + div {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+    .checkbox-card input:checked + div .check-box {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .checkbox-card input:checked + div .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .checkbox-card input:checked + div .task-title {
+      color: #a7f3d0;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header Dashboard -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- Title & Date Range -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-mono font-bold text-sm">
+                75
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">75 Soft Tracker</h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5 font-mono">Jan 3 – Mar 18, 2027 &bull; 75 Consecutive Days</p>
+          </div>
+          
+          <!-- Mobile Tab Switcher -->
+          <div class="flex lg:hidden bg-slate-800 rounded-lg p-1 border border-slate-700">
+            <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-emerald-600 text-white transition">Checklist</button>
+            <button id="tabBtnAnalyticsMobile" onclick="switchTab('analytics')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">Analytics</button>
+          </div>
+        </div>
+
+        <!-- KPI Stats Row -->
+        <div class="grid grid-cols-3 sm:flex sm:items-center gap-3 sm:gap-6">
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2 sm:px-4">
+            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold">Current Day</div>
+            <div class="text-sm sm:text-lg font-mono font-bold text-white" id="statCurrentDay">Day 1 of 75</div>
+          </div>
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2 sm:px-4">
+            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold">Streak</div>
+            <div class="text-sm sm:text-lg font-mono font-bold text-amber-400" id="statStreak">0 Days</div>
+          </div>
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2 sm:px-4">
+            <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold">Completed</div>
+            <div class="text-sm sm:text-lg font-mono font-bold text-emerald-400" id="statCompleted">0 / 75</div>
+          </div>
+
+          <!-- Desktop Tab Switcher -->
+          <div class="hidden lg:flex bg-slate-800 rounded-xl p-1 border border-slate-700 ml-2">
+            <button id="tabBtnTracker" onclick="switchTab('tracker')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition">Daily Tracker</button>
+            <button id="tabBtnAnalytics" onclick="switchTab('analytics')" class="px-4 py-2 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition">Progress & Analytics</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Completion Progress Bar -->
+      <div class="mt-4">
+        <div class="flex justify-between text-xs font-mono mb-1">
+          <span class="text-slate-400">Overall Completion</span>
+          <span class="text-emerald-400 font-bold" id="overallProgressText">0.0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    
+    <!-- VIEW 1: TRACKER (Checklist + Calendar Grid) -->
+    <div id="viewTracker" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Selected Day Checklist Card -->
+      <section class="lg:col-span-5 xl:col-span-5 order-1 lg:order-2 flex flex-col gap-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+          <!-- Card Header -->
+          <div class="bg-slate-850 px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="selectedDayBadge" class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">DAY 1</span>
+                <span id="selectedMilestoneBadge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Milestone</span>
+              </div>
+              <h2 id="selectedDateHeading" class="text-lg sm:text-xl font-bold text-white mt-1.5">Sunday, January 3, 2027</h2>
+              <p id="selectedWorkoutSub" class="text-xs sm:text-sm text-sky-400 font-medium mt-0.5 flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Active Recovery</span>
+              </p>
+            </div>
+            
+            <!-- Quick Day Nav Arrows -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="navigateDay(-1)" title="Previous Day" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button onclick="navigateDay(1)" title="Next Day" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Travel / Milestone Banner (Dynamic) -->
+          <div id="milestoneBanner" class="hidden px-5 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-amber-200 text-xs font-medium flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span id="milestoneBannerText"></span>
+          </div>
+
+          <!-- Checklist Controls -->
+          <div class="p-5 space-y-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Daily Protocol (<span id="dayHabitCount">0</span>/6)</span>
+              <button id="btnCompleteAll" onclick="toggleCompleteAll()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-emerald-600/90 text-emerald-400 hover:text-white border border-slate-700 hover:border-emerald-500 transition">
+                Complete All
+              </button>
+            </div>
+
+            <!-- 6 Interactive Checkboxes Container -->
+            <div id="checklistContainer" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-slate-800 my-4 pt-4">
+              <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-3">Metrics & Daily Log</h3>
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label for="inputWeight" class="block text-xs font-medium text-slate-300 mb-1">Weight (lbs)</label>
+                  <input type="number" step="0.1" id="inputWeight" oninput="saveMetrics()" placeholder="e.g. 270.0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                </div>
+                <div>
+                  <label for="inputWaist" class="block text-xs font-medium text-slate-300 mb-1">Waist (in)</label>
+                  <input type="number" step="0.1" id="inputWaist" oninput="saveMetrics()" placeholder="e.g. 42.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+                </div>
+              </div>
+              <div>
+                <label for="inputNotes" class="block text-xs font-medium text-slate-300 mb-1">Daily Notes / Wins / Adjustments</label>
+                <textarea id="inputNotes" rows="3" oninput="saveMetrics()" placeholder="Energy level, workout notes, meals, or reading takeaways..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition resize-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right/Left Column: 75-Day Calendar Grid -->
+      <section class="lg:col-span-7 xl:col-span-7 order-2 lg:order-1">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">75-Day Tactical Grid</h2>
+              <p class="text-xs text-slate-400">Select any day to inspect or update its checklist and metrics.</p>
+            </div>
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500/80 border border-emerald-400"></span>Complete</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500/40 border border-amber-400/70"></span>Partial</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700"></span>Incomplete</div>
+              <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500/20 border border-sky-400"></span>Travel</div>
+            </div>
+          </div>
+
+          <!-- Grid Container -->
+          <div id="calendarGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-7 xl:grid-cols-10 gap-2">
+            <!-- 75 Day cells populated by JS -->
+          </div>
+
+          <!-- Key Milestones Legend Strip -->
+          <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 text-[11px]">
+            <button onclick="selectDay(1)" class="text-left p-2 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-800 transition">
+              <div class="font-mono font-bold text-emerald-400">Day 1 &bull; Jan 3</div>
+              <div class="text-slate-400 truncate">Start & Baseline</div>
+            </button>
+            <button onclick="selectDay(30)" class="text-left p-2 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-800 transition">
+              <div class="font-mono font-bold text-amber-400">Day 30 &bull; Feb 1</div>
+              <div class="text-slate-400 truncate">30-Day Check-In</div>
+            </button>
+            <button onclick="selectDay(60)" class="text-left p-2 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-800 transition">
+              <div class="font-mono font-bold text-amber-400">Day 60 &bull; Mar 3</div>
+              <div class="text-slate-400 truncate">60-Day Check-In</div>
+            </button>
+            <button onclick="selectDay(69)" class="text-left p-2 rounded-lg bg-slate-850 hover:bg-slate-800 border border-sky-500/30 transition">
+              <div class="font-mono font-bold text-sky-400">D69–72 &bull; Mar 12–15</div>
+              <div class="text-slate-400 truncate">Birthday Trip</div>
+            </button>
+            <button onclick="selectDay(75)" class="text-left p-2 rounded-lg bg-slate-850 hover:bg-slate-800 border border-slate-800 transition col-span-2 sm:col-span-1">
+              <div class="font-mono font-bold text-emerald-400">Day 75 &bull; Mar 18</div>
+              <div class="text-slate-400 truncate">Final Review</div>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: PROGRESS & ANALYTICS -->
+    <div id="viewAnalytics" class="hidden space-y-6">
+      <!-- Top Metrics Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Starting Weight</div>
+          <div class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1">270.0 <span class="text-sm text-slate-400 font-normal">lbs</span></div>
+          <div class="text-xs text-slate-500 mt-1">Baseline Target</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Goal Weight</div>
+          <div class="text-2xl sm:text-3xl font-mono font-bold text-emerald-400 mt-1">225.0 <span class="text-sm text-slate-400 font-normal">lbs</span></div>
+          <div class="text-xs text-slate-500 mt-1">25% Body Fat Goal</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Latest Logged</div>
+          <div id="analyticsLatestWeight" class="text-2xl sm:text-3xl font-mono font-bold text-sky-400 mt-1">-- <span class="text-sm text-slate-400 font-normal">lbs</span></div>
+          <div id="analyticsLatestDay" class="text-xs text-slate-500 mt-1">No weight logged yet</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+          <div class="text-xs uppercase tracking-wider font-semibold text-slate-400">Total Lost</div>
+          <div id="analyticsTotalLost" class="text-2xl sm:text-3xl font-mono font-bold text-amber-400 mt-1">0.0 <span class="text-sm text-slate-400 font-normal">lbs</span></div>
+          <div id="analyticsGoalRemaining" class="text-xs text-slate-500 mt-1">45.0 lbs to goal</div>
+        </div>
+      </div>
+
+      <!-- Weight Trend SVG Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white">Weight Trend (lbs)</h2>
+            <p class="text-xs text-slate-400">Log your weight on any day in the checklist to plot your trajectory.</p>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-mono">
+            <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-3 h-0.5 bg-emerald-400 inline-block"></span>Actual</span>
+            <span class="flex items-center gap-1.5 text-slate-500"><span class="w-3 h-0.5 border-b border-dashed border-slate-400 inline-block"></span>Goal (225)</span>
+          </div>
+        </div>
+        <div id="weightChartContainer" class="w-full h-64 sm:h-72 bg-slate-950/60 border border-slate-800/80 rounded-xl flex items-center justify-center p-2 overflow-hidden">
+          <!-- SVG Chart rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Data Management Actions -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-white">Data Management & Backup</h3>
+          <p class="text-xs text-slate-400 mt-0.5">All progress is automatically saved to your browser's localStorage. Export to CSV for Excel anytime.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <button onclick="exportToCSV()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/30">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export CSV
+          </button>
+          <button onclick="openResetModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-rose-400 hover:text-white border border-slate-700 hover:border-rose-500 text-sm font-semibold transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Reset Progress
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-white">Reset All 75 Soft Progress?</h3>
+      <p class="text-sm text-slate-400 mt-2">This will permanently erase all daily check-ins, weight logs, waist measurements, and notes from local storage. Consider exporting a CSV backup first.</p>
+      <div class="flex items-center justify-end gap-3 mt-6">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Cancel</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'soft75_tracker_jan3_2027_v1';
+    const START_DATE = new Date(2027, 0, 3); // Sunday, January 3, 2027
+    const TOTAL_DAYS = 75;
+    const START_WEIGHT = 270.0;
+    const GOAL_WEIGHT = 225.0;
+
+    // Weekly workout split mapped to JS getDay() (0 = Sunday, 6 = Saturday)
+    const WORKOUT_SPLIT = {
+      0: 'Active Recovery (45-min brisk walk + 15-min mobility)',
+      1: 'Upper Body Strength (45 min)',
+      2: 'Lower Body Strength (45 min)',
+      3: 'Active Recovery (45-min incline walk / low-impact cardio)',
+      4: 'Upper Body Strength (45 min)',
+      5: 'Lower Body Strength (45 min)',
+      6: 'Active Recovery (45-min family walk / mobility)',
+    };
+
+    // Milestones & Travel Dates
+    const MILESTONES = {
+      1: { label: 'Start', text: 'Day 1: Start & Baseline Measurements (Weight & Waist)' },
+      30: { label: 'Day 30', text: 'Day 30 Check-In: Re-assess weight and adjust daily calories if needed.' },
+      60: { label: 'Day 60', text: 'Day 60 Check-In: Final push toward your 225 lb & 25% body fat goal.' },
+      69: { label: 'Travel', text: 'Days 69–72: Wife\'s 42nd Birthday Trip Mode — hotel workouts / city walking.' },
+      70: { label: 'Travel', text: 'Days 69–72: Wife\'s 42nd Birthday Trip Mode — hotel workouts / city walking.' },
+      71: { label: 'Travel', text: 'Days 69–72: Wife\'s 42nd Birthday Trip Mode — hotel workouts / city walking.' },
+      72: { label: 'Travel', text: 'Days 69–72: Wife\'s 42nd Birthday Trip Mode — hotel workouts / city walking.' },
+      75: { label: 'Finish', text: 'Day 75: Final weigh-in, measurements, and plan review!' },
+    };
+
+    // The 6 Daily Habits
+    const HABITS = [
+      { id: 'nutrition', title: 'Nutrition', desc: '190–210g protein, 2,100–2,300 kcal, no seafood, alcohol social only' },
+      { id: 'hydration', title: 'Hydration', desc: '3L (100 oz) water' },
+      { id: 'training', title: 'Training', desc: '45 min daily movement' }, // Dynamic workout appended
+      { id: 'reading', title: 'Reading', desc: '10 pages non-fiction / personal development' },
+      { id: 'desk', title: 'Desk Movement', desc: '5-min hourly walk breaks (0700–1500) & 8,000–10,000 steps' },
+      { id: 'log', title: 'Daily Log & Review', desc: 'Check off all habits before bed' },
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let appData = loadData();
+    let selectedDay = getInitialSelectedDay();
+
+    function getDefaultDayState() {
+      return {
+        habits: {
+          nutrition: false,
+          hydration: false,
+          training: false,
+          reading: false,
+          desk: false,
+          log: false,
+        },
+        weight: '',
+        waist: '',
+        notes: ''
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('Failed to load from localStorage:', e);
+      }
+      const initial = {};
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        initial[i] = getDefaultDayState();
+      }
+      return initial;
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Failed to save to localStorage:', e);
+      }
+    }
+
+    function getDateForDay(dayNum) {
+      const d = new Date(START_DATE);
+      d.setDate(START_DATE.getDate() + (dayNum - 1));
+      return d;
+    }
+
+    function getInitialSelectedDay() {
+      // If today falls within Jan 3 - Mar 18, 2027, select today; otherwise Day 1
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = todayMidnight - START_DATE;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+      if (diffDays >= 1 && diffDays <= TOTAL_DAYS) {
+        return diffDays;
+      }
+      return 1;
+    }
+
+    function getDayCompletionCount(dayNum) {
+      const h = appData[dayNum]?.habits || {};
+      return Object.values(h).filter(Boolean).length;
+    }
+
+    function isTravelDay(dayNum) {
+      return dayNum >= 69 && dayNum <= 72;
+    }
+
+    function formatShortDate(date) {
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function formatFullDate(date) {
+      return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      renderHeaderStats();
+      renderCalendarGrid();
+      renderSelectedDayCard();
+      renderAnalytics();
+    }
+
+    function renderHeaderStats() {
+      let completedDays = 0;
+      let totalHabitsChecked = 0;
+      const totalPossibleHabits = TOTAL_DAYS * 6;
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const count = getDayCompletionCount(i);
+        totalHabitsChecked += count;
+        if (count === 6) completedDays++;
+      }
+
+      // Calculate Streak (consecutive completed days up to the latest completed or current day)
+      let currentStreak = 0;
+      // Check backwards from selectedDay or highest completed day
+      let maxStreak = 0;
+      let running = 0;
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        if (getDayCompletionCount(i) === 6) {
+          running++;
+          if (running > maxStreak) maxStreak = running;
+        } else {
+          running = 0;
+        }
+      }
+      // Compute active streak ending at latest completed day
+      for (let i = TOTAL_DAYS; i >= 1; i--) {
+        if (getDayCompletionCount(i) === 6) {
+          currentStreak++;
+        } else if (currentStreak > 0) {
+          break;
+        }
+      }
+
+      const pct = ((totalHabitsChecked / totalPossibleHabits) * 100).toFixed(1);
+
+      document.getElementById('statCurrentDay').textContent = `Day ${selectedDay} of ${TOTAL_DAYS}`;
+      document.getElementById('statStreak').textContent = `${currentStreak} Day${currentStreak === 1 ? '' : 's'}`;
+      document.getElementById('statCompleted').textContent = `${completedDays} / ${TOTAL_DAYS}`;
+      document.getElementById('overallProgressText').textContent = `${pct}%`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const date = getDateForDay(i);
+        const count = getDayCompletionCount(i);
+        const isSelected = i === selectedDay;
+        const travel = isTravelDay(i);
+        const milestone = MILESTONES[i];
+
+        let cellClasses = 'relative p-2 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between min-h-[62px] cursor-pointer ';
+
+        if (count === 6) {
+          cellClasses += 'bg-emerald-500/20 border-emerald-500/60 hover:bg-emerald-500/30 ';
+        } else if (count > 0) {
+          cellClasses += 'bg-amber-500/15 border-amber-500/50 hover:bg-amber-500/25 ';
+        } else if (travel) {
+          cellClasses += 'bg-sky-500/10 border-sky-500/40 hover:bg-sky-500/20 ';
+        } else {
+          cellClasses += 'bg-slate-850 border-slate-800 hover:border-slate-600 hover:bg-slate-800 ';
+        }
+
+        if (isSelected) {
+          cellClasses += 'ring-2 ring-emerald-400 ring-offset-2 ring-offset-slate-900 scale-[1.03] z-10 ';
+        }
+
+        const btn = document.createElement('button');
+        btn.className = cellClasses;
+        btn.onclick = () => selectDay(i);
+
+        let badgeHtml = '';
+        if (milestone) {
+          const badgeColor = travel ? 'bg-sky-500/30 text-sky-300' : 'bg-amber-500/30 text-amber-300';
+          badgeHtml = `<span class="text-[9px] font-bold px-1 rounded ${badgeColor}">${milestone.label}</span>`;
+        }
+
+        const progressDotColor = count === 6 ? 'text-emerald-400' : (count > 0 ? 'text-amber-400' : 'text-slate-600');
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-mono font-bold ${isSelected ? 'text-white' : 'text-slate-200'}">D${i}</span>
+            ${badgeHtml}
+          </div>
+          <div class="flex items-end justify-between w-full mt-1">
+            <span class="text-[10px] text-slate-400">${formatShortDate(date)}</span>
+            <span class="text-[10px] font-mono font-semibold ${progressDotColor}">${count}/6</span>
+          </div>
+        `;
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderSelectedDayCard() {
+      const date = getDateForDay(selectedDay);
+      const dayOfWeek = date.getDay();
+      const data = appData[selectedDay];
+      const milestone = MILESTONES[selectedDay];
+      const travel = isTravelDay(selectedDay);
+
+      const workoutText = travel
+        ? 'Travel Mode: 45-min hotel workout, bodyweight circuit, or city walking'
+        : WORKOUT_SPLIT[dayOfWeek];
+
+      document.getElementById('selectedDayBadge').textContent = `DAY ${selectedDay}`;
+      document.getElementById('selectedDateHeading').textContent = formatFullDate(date);
+      document.getElementById('selectedWorkoutSub').querySelector('span').textContent = workoutText;
+
+      // Milestone badge & banner
+      const badgeEl = document.getElementById('selectedMilestoneBadge');
+      const bannerEl = document.getElementById('milestoneBanner');
+      if (milestone) {
+        badgeEl.textContent = milestone.label;
+        badgeEl.classList.remove('hidden');
+        document.getElementById('milestoneBannerText').textContent = milestone.text;
+        bannerEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+        bannerEl.classList.add('hidden');
+      }
+
+      // Render 6 checkboxes
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      let checkedCount = 0;
+      HABITS.forEach((habit, idx) => {
+        const isChecked = !!data.habits[habit.id];
+        if (isChecked) checkedCount++;
+
+        const desc = habit.id === 'training' ? workoutText : habit.desc;
+
+        const label = document.createElement('label');
+        label.className = 'checkbox-card block cursor-pointer select-none';
+        label.innerHTML = `
+          <input type="checkbox" class="sr-only" ${isChecked ? 'checked' : ''} onchange="toggleHabit('${habit.id}')" />
+          <div class="flex items-start gap-3.5 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 hover:border-slate-600 transition-all duration-150">
+            <div class="check-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-600 flex items-center justify-center shrink-0 transition-colors">
+              <svg class="check-icon w-3.5 h-3.5 text-slate-950 opacity-0 scale-50 transition-all" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="task-title text-sm font-semibold text-white transition-colors">${idx + 1}. ${habit.title}</div>
+              <div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${desc}</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(label);
+      });
+
+      document.getElementById('dayHabitCount').textContent = checkedCount;
+      const btnAll = document.getElementById('btnCompleteAll');
+      btnAll.textContent = checkedCount === 6 ? 'Uncheck All' : 'Complete All';
+
+      // Populate metrics
+      document.getElementById('inputWeight').value = data.weight || '';
+      document.getElementById('inputWaist').value = data.waist || '';
+      document.getElementById('inputNotes').value = data.notes || '';
+    }
+
+    function renderAnalytics() {
+      const weightPoints = [];
+      let latestWeight = null;
+      let latestDay = null;
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const w = parseFloat(appData[i]?.weight);
+        if (!isNaN(w) && w > 0) {
+          weightPoints.push({ day: i, weight: w });
+          latestWeight = w;
+          latestDay = i;
+        }
+      }
+
+      const latestWeightEl = document.getElementById('analyticsLatestWeight');
+      const latestDayEl = document.getElementById('analyticsLatestDay');
+      const totalLostEl = document.getElementById('analyticsTotalLost');
+      const goalRemEl = document.getElementById('analyticsGoalRemaining');
+
+      if (latestWeight !== null) {
+        latestWeightEl.innerHTML = `${latestWeight.toFixed(1)} <span class="text-sm text-slate-400 font-normal">lbs</span>`;
+        latestDayEl.textContent = `Logged on Day ${latestDay} (${formatShortDate(getDateForDay(latestDay))})`;
+        const lost = START_WEIGHT - latestWeight;
+        totalLostEl.innerHTML = `${lost >= 0 ? '' : '+'}${Math.abs(lost).toFixed(1)} <span class="text-sm text-slate-400 font-normal">lbs</span>`;
+        const remaining = Math.max(0, latestWeight - GOAL_WEIGHT);
+        goalRemEl.textContent = `${remaining.toFixed(1)} lbs remaining to goal`;
+      } else {
+        latestWeightEl.innerHTML = `-- <span class="text-sm text-slate-400 font-normal">lbs</span>`;
+        latestDayEl.textContent = 'No weight logged yet';
+        totalLostEl.innerHTML = `0.0 <span class="text-sm text-slate-400 font-normal">lbs</span>`;
+        goalRemEl.textContent = '45.0 lbs to goal';
+      }
+
+      renderWeightChart(weightPoints);
+    }
+
+    function renderWeightChart(points) {
+      const container = document.getElementById('weightChartContainer');
+      const width = 800;
+      const height = 240;
+      const padL = 48;
+      const padR = 20;
+      const padT = 20;
+      const padB = 34;
+
+      if (points.length === 0) {
+        container.innerHTML = `
+          <div class="text-center text-slate-500 py-10">
+            <svg class="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            <p class="text-sm font-medium">No weight logs yet</p>
+            <p class="text-xs mt-1">Enter your weight in the Daily Checklist to see your trend line.</p>
+          </div>`;
+        return;
+      }
+
+      const allWeights = points.map(p => p.weight).concat([START_WEIGHT, GOAL_WEIGHT]);
+      const minW = Math.floor(Math.min(...allWeights) - 3);
+      const maxW = Math.ceil(Math.max(...allWeights) + 3);
+      const rangeW = maxW - minW || 1;
+
+      const xScale = (day) => padL + ((day - 1) / (TOTAL_DAYS - 1)) * (width - padL - padR);
+      const yScale = (w) => padT + ((maxW - w) / rangeW) * (height - padT - padB);
+
+      const goalY = yScale(GOAL_WEIGHT);
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xScale(p.day).toFixed(1)} ${yScale(p.weight).toFixed(1)}`).join(' ');
+
+      let gridLines = '';
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = minW + (rangeW / steps) * i;
+        const y = yScale(val);
+        gridLines += `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="JetBrains Mono">${Math.round(val)}</text>
+        `;
+      }
+
+      let xLabels = '';
+      [1, 15, 30, 45, 60, 75].forEach(d => {
+        const x = xScale(d);
+        xLabels += `<text x="${x}" y="${height - 10}" text-anchor="middle" fill="#64748b" font-size="11" font-family="JetBrains Mono">D${d}</text>`;
+      });
+
+      const dots = points.map(p => `
+        <circle cx="${xScale(p.day)}" cy="${yScale(p.weight)}" r="4.5" fill="#10b981" stroke="#0f172a" stroke-width="2">
+          <title>Day ${p.day}: ${p.weight} lbs</title>
+        </circle>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full">
+          ${gridLines}
+          ${xLabels}
+          <line x1="${padL}" y1="${goalY}" x2="${width - padR}" y2="${goalY}" stroke="#475569" stroke-width="1.5" stroke-dasharray="6,4" />
+          <text x="${width - padR - 4}" y="${goalY - 6}" text-anchor="end" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Goal: 225</text>
+          <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIONS & ACTIONS
+    // =========================================================================
+    function selectDay(dayNum) {
+      selectedDay = Math.max(1, Math.min(TOTAL_DAYS, dayNum));
+      renderHeaderStats();
+      renderCalendarGrid();
+      renderSelectedDayCard();
+    }
+
+    function navigateDay(delta) {
+      selectDay(selectedDay + delta);
+    }
+
+    function toggleHabit(habitId) {
+      appData[selectedDay].habits[habitId] = !appData[selectedDay].habits[habitId];
+      saveData();
+      renderHeaderStats();
+      renderCalendarGrid();
+      renderSelectedDayCard();
+    }
+
+    function toggleCompleteAll() {
+      const currentCount = getDayCompletionCount(selectedDay);
+      const targetState = currentCount < 6;
+      HABITS.forEach(h => {
+        appData[selectedDay].habits[h.id] = targetState;
+      });
+      saveData();
+      renderHeaderStats();
+      renderCalendarGrid();
+      renderSelectedDayCard();
+      showToast(targetState ? `Day ${selectedDay} marked complete!` : `Day ${selectedDay} unchecked`);
+    }
+
+    function saveMetrics() {
+      appData[selectedDay].weight = document.getElementById('inputWeight').value;
+      appData[selectedDay].waist = document.getElementById('inputWaist').value;
+      appData[selectedDay].notes = document.getElementById('inputNotes').value;
+      saveData();
+      renderAnalytics();
+    }
+
+    function switchTab(tab) {
+      const trackerView = document.getElementById('viewTracker');
+      const analyticsView = document.getElementById('viewAnalytics');
+      const btnT = document.getElementById('tabBtnTracker');
+      const btnA = document.getElementById('tabBtnAnalytics');
+      const btnTM = document.getElementById('tabBtnTrackerMobile');
+      const btnAM = document.getElementById('tabBtnAnalyticsMobile');
+
+      const activeClass = 'bg-emerald-600 text-white';
+      const inactiveClass = 'text-slate-300 hover:text-white';
+
+      if (tab === 'tracker') {
+        trackerView.classList.remove('hidden');
+        analyticsView.classList.add('hidden');
+        btnT.className = `px-4 py-2 text-xs font-semibold rounded-lg transition ${activeClass}`;
+        btnA.className = `px-4 py-2 text-xs font-semibold rounded-lg transition ${inactiveClass}`;
+        btnTM.className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${activeClass}`;
+        btnAM.className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${inactiveClass}`;
+      } else {
+        trackerView.classList.add('hidden');
+        analyticsView.classList.remove('hidden');
+        btnA.className = `px-4 py-2 text-xs font-semibold rounded-lg transition ${activeClass}`;
+        btnT.className = `px-4 py-2 text-xs font-semibold rounded-lg transition ${inactiveClass}`;
+        btnAM.className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${activeClass}`;
+        btnTM.className = `px-3 py-1.5 text-xs font-semibold rounded-md transition ${inactiveClass}`;
+        renderAnalytics();
+      }
+    }
+
+    function exportToCSV() {
+      const headers = ['Day', 'Date', 'Day of Week', 'Workout Split', 'Completed (0-6)', 'Nutrition', 'Hydration', 'Training', 'Reading', 'Desk Movement', 'Daily Log', 'Weight (lbs)', 'Waist (in)', 'Notes'];
+      const rows = [headers.join(',')];
+
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        const d = getDateForDay(i);
+        const dayData = appData[i];
+        const count = getDayCompletionCount(i);
+        const workout = isTravelDay(i) ? 'Travel Mode: Hotel/Walking' : WORKOUT_SPLIT[d.getDay()];
+        const notesClean = `"${(dayData.notes || '').replace(/"/g, '""')}"`;
+
+        rows.push([
+          i,
+          d.toISOString().split('T')[0],
+          d.toLocaleDateString('en-US', { weekday: 'long' }),
+          `"${workout}"`,
+          count,
+          dayData.habits.nutrition ? 1 : 0,
+          dayData.habits.hydration ? 1 : 0,
+          dayData.habits.training ? 1 : 0,
+          dayData.habits.reading ? 1 : 0,
+          dayData.habits.desk ? 1 : 0,
+          dayData.habits.log ? 1 : 0,
+          dayData.weight || '',
+          dayData.waist || '',
+          notesClean
+        ].join(','));
+      }
+
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '75_Soft_Tracker_Jan3_Mar18_2027.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully!');
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      for (let i = 1; i <= TOTAL_DAYS; i++) {
+        appData[i] = getDefaultDayState();
+      }
+      saveData();
+      closeResetModal();
+      selectedDay = 1;
+      renderAll();
+      showToast('All progress has been reset.');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
